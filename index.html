@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Virtual · Ecosistema Autónomo 2026</title>
+    <style>
+        :root {
+            --bg-deep: #06060f;
+            --bg-card: #111122;
+            --bg-card-hover: #181835;
+            --bg-option: #161630;
+            --bg-option-hover: #1e1e44;
+            --border-card: #1e1e3c;
+            --border-option: #252548;
+            --text-primary: #e8e8f0;
+            --text-secondary: #b0b0c8;
+            --text-muted: #7878a0;
+            --accent: #00c6ff;
+            --accent-glow: rgba(0, 198, 255, 0.35);
+            --accent-strong: #00e0ff;
+            --correct: #00e676;
+            --correct-bg: rgba(0, 230, 118, 0.12);
+            --correct-border: #00e676;
+            --incorrect: #ff3d5a;
+            --incorrect-bg: rgba(255, 61, 90, 0.12);
+            --incorrect-border: #ff3d5a;
+            --progress-bg: #1a1a38;
+            --progress-fill-start: #00c6ff;
+            --progress-fill-end: #8b5cf6;
+            --shadow-card: 0 4px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+            --shadow-glow: 0 0 28px rgba(0, 198, 255, 0.25);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --font-main: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+            --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        body {
+            background: var(--bg-deep);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(0, 198, 255, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 90%, rgba(139, 92, 246, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 50%, rgba(120, 120, 180, 0.03) 0%, transparent 80%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-main);
+            color: var(--text-primary);
+            padding: 20px;
+            letter-spacing: 0.01em;
+            line-height: 1.6;
+        }
+
+        /* ========== CONTENEDOR PRINCIPAL ========== */
+        .app-container {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* ========== HEADER & BARRA DE PROGRESO ========== */
+        .quiz-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            backdrop-filter: blur(8px);
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .quiz-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #e0e0f8 0%, #c0d0f0 50%, #a0c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .quiz-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(0, 198, 255, 0.12);
+            color: var(--accent-strong);
+            padding: 6px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.03em;
+            border: 1px solid rgba(0, 198, 255, 0.25);
+            white-space: nowrap;
+        }
+        .progress-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .progress-bar-outer {
+            flex: 1;
+            height: 10px;
+            background: var(--progress-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        .progress-bar-inner {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, var(--progress-fill-start), var(--progress-fill-end));
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 14px rgba(0, 198, 255, 0.35);
+            width: 0%;
+        }
+        .progress-counter {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--accent-strong);
+            white-space: nowrap;
+            min-width: 55px;
+            text-align: right;
+        }
+
+        /* ========== TARJETA DE PREGUNTA ========== */
+        .question-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 28px 26px 24px;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(8px);
+            position: relative;
+            overflow: hidden;
+        }
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .question-number {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-strong);
+            margin-bottom: 10px;
+            background: rgba(0, 198, 255, 0.08);
+            padding: 5px 12px;
+            border-radius: 6px;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            line-height: 1.55;
+            letter-spacing: 0.01em;
+        }
+
+        /* ========== OPCIONES ========== */
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            background: var(--bg-option);
+            border: 1.5px solid var(--border-option);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+            position: relative;
+            letter-spacing: 0.01em;
+            line-height: 1.5;
+        }
+        .option-btn:hover:not(.disabled) {
+            background: var(--bg-option-hover);
+            border-color: var(--accent);
+            box-shadow: 0 0 18px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+        .option-btn:active:not(.disabled) {
+            transform: scale(0.985);
+            transition: transform 0.08s ease;
+        }
+        .option-btn.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            letter-spacing: 0;
+        }
+        .option-btn:hover:not(.disabled) .option-letter {
+            background: rgba(0, 198, 255, 0.2);
+            color: var(--accent-strong);
+        }
+        .option-text {
+            flex: 1;
+            padding-top: 3px;
+        }
+
+        /* Estados de opciones */
+        .option-btn.selected-correct {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            box-shadow: 0 0 22px rgba(0, 230, 118, 0.3);
+            animation: pulseCorrect 0.5s ease;
+        }
+        .option-btn.selected-correct .option-letter {
+            background: var(--correct);
+            color: #000;
+        }
+        .option-btn.selected-incorrect {
+            background: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            box-shadow: 0 0 22px rgba(255, 61, 90, 0.3);
+            animation: shake 0.45s ease;
+        }
+        .option-btn.selected-incorrect .option-letter {
+            background: var(--incorrect);
+            color: #fff;
+        }
+        .option-btn.reveal-correct {
+            border-color: var(--correct-border);
+            box-shadow: 0 0 16px rgba(0, 230, 118, 0.2);
+            background: rgba(0, 230, 118, 0.06);
+        }
+        .option-btn.reveal-correct .option-letter {
+            background: rgba(0, 230, 118, 0.3);
+            color: var(--correct);
+        }
+
+        @keyframes pulseCorrect {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-6px);
+            }
+            40% {
+                transform: translateX(6px);
+            }
+            60% {
+                transform: translateX(-4px);
+            }
+            80% {
+                transform: translateX(3px);
+            }
+        }
+
+        /* ========== FEEDBACK / JUSTIFICACIÓN ========== */
+        .feedback-area {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            display: none;
+            animation: fadeSlideIn 0.35s ease;
+            letter-spacing: 0.01em;
+            border: 1px solid transparent;
+        }
+        .feedback-area.visible {
+            display: block;
+        }
+        .feedback-area.correct-feedback {
+            background: rgba(0, 230, 118, 0.08);
+            border-color: rgba(0, 230, 118, 0.35);
+            color: #b0f0c8;
+        }
+        .feedback-area.incorrect-feedback {
+            background: rgba(255, 61, 90, 0.08);
+            border-color: rgba(255, 61, 90, 0.35);
+            color: #f0b0b8;
+        }
+        .feedback-label {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+        }
+        .feedback-label.correct-label {
+            color: var(--correct);
+        }
+        .feedback-label.incorrect-label {
+            color: var(--incorrect);
+        }
+        .feedback-justification {
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== NAVEGACIÓN ========== */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 12px 22px;
+            border-radius: 28px;
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            border: 1.5px solid var(--border-option);
+            background: var(--bg-option);
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: var(--bg-option-hover);
+            border-color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .nav-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .nav-btn.finish-btn {
+            background: linear-gradient(135deg, #1a3a50, #1a2840);
+            border-color: var(--accent);
+            color: var(--accent-strong);
+            box-shadow: 0 0 18px rgba(0, 198, 255, 0.18);
+            font-weight: 700;
+        }
+        .nav-btn.finish-btn:hover {
+            background: linear-gradient(135deg, #1e4560, #1e3050);
+            box-shadow: 0 0 28px var(--accent-glow);
+        }
+        .nav-icon {
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        /* ========== PANTALLA DE RESULTADOS ========== */
+        .results-container {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .results-container.visible {
+            display: flex;
+        }
+        .results-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 30px 26px;
+            box-shadow: var(--shadow-card);
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .results-score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: conic-gradient(var(--correct) calc(var(--score-pct) * 1%),
+                    var(--progress-bg) calc(var(--score-pct) * 1%));
+            position: relative;
+        }
+        .results-score-inner {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .results-percentage {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e0e0f8, #a0d0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        .results-fraction {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .results-message {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+        .results-detail {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        .results-breakdown {
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 6px;
+            margin-top: 8px;
+        }
+        .breakdown-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .breakdown-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--border-option);
+        }
+        .breakdown-icon {
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .breakdown-icon.correct-icon {
+            background: var(--correct);
+            color: #000;
+        }
+        .breakdown-icon.incorrect-icon {
+            background: var(--incorrect);
+            color: #fff;
+        }
+        .breakdown-text {
+            flex: 1;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        .breakdown-expand {
+            display: none;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            border-left: 2px solid var(--accent);
+        }
+        .breakdown-item.expanded .breakdown-expand {
+            display: block;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .restart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 28px;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            border: none;
+            background: linear-gradient(135deg, #00c6ff, #8b5cf6);
+            color: #fff;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 20px rgba(0, 198, 255, 0.3);
+        }
+        .restart-btn:hover {
+            box-shadow: 0 6px 30px rgba(0, 198, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Scrollbar */
+        .results-breakdown::-webkit-scrollbar {
+            width: 5px;
+        }
+        .results-breakdown::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .results-breakdown::-webkit-scrollbar-thumb {
+            background: var(--border-option);
+            border-radius: 10px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .quiz-header {
+                padding: 14px 16px;
+                gap: 10px;
+            }
+            .quiz-title {
+                font-size: 1.05rem;
+            }
+            .question-card {
+                padding: 20px 16px 18px;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+            .option-btn {
+                padding: 12px 14px;
+                font-size: 0.88rem;
+                gap: 8px;
+            }
+            .option-letter {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+                font-size: 0.78rem;
+            }
+            .nav-btn {
+                padding: 10px 16px;
+                font-size: 0.82rem;
+                border-radius: 22px;
+            }
+            .results-score-circle {
+                width: 100px;
+                height: 100px;
+            }
+            .results-score-inner {
+                width: 76px;
+                height: 76px;
+            }
+            .results-percentage {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="appContainer">
+        <!-- ========== VISTA QUIZ ========== -->
+        <div id="quizView">
+            <!-- Header con progreso -->
+            <div class="quiz-header">
+                <div class="header-top">
+                    <span class="quiz-title">⚙️ Ecosistema Autónomo 2026</span>
+                    <span class="quiz-badge">Práctica Técnica</span>
+                </div>
+                <div class="progress-info">
+                    <span>Progreso</span>
+                    <div class="progress-bar-outer">
+                        <div class="progress-bar-inner" id="progressBar"></div>
+                    </div>
+                    <span class="progress-counter" id="progressCounter">0 / 20</span>
+                </div>
+            </div>
+
+            <!-- Tarjeta de pregunta -->
+            <div class="question-card" id="questionCard">
+                <div class="question-number" id="questionNumber">PREGUNTA 1</div>
+                <div class="question-text" id="questionText"></div>
+                <ul class="options-list" id="optionsList"></ul>
+                <div class="feedback-area" id="feedbackArea">
+                    <div class="feedback-label" id="feedbackLabel"></div>
+                    <div class="feedback-justification" id="feedbackJustification"></div>
+                </div>
+            </div>
+
+            <!-- Navegación -->
+            <div class="nav-row" id="navRow">
+                <button class="nav-btn" id="btnPrev" disabled>
+                    <span class="nav-icon">◀</span> Anterior
+                </button>
+                <button class="nav-btn" id="btnNext">
+                    Siguiente <span class="nav-icon">▶</span>
+                </button>
+                <button class="nav-btn finish-btn" id="btnFinish" style="display:none;">
+                    Finalizar <span class="nav-icon">✓</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========== VISTA RESULTADOS ========== -->
+        <div class="results-container" id="resultsView">
+            <div class="results-card">
+                <h2 style="font-weight:700;margin-bottom:18px;letter-spacing:0.02em;">📊 Resultados de la Práctica</h2>
+                <div class="results-score-circle" id="scoreCircle" style="--score-pct:0;">
+                    <div class="results-score-inner">
+                        <span class="results-percentage" id="resultsPercentage">0%</span>
+                        <span class="results-fraction" id="resultsFraction">0/20</span>
+                    </div>
+                </div>
+                <div class="results-message" id="resultsMessage"></div>
+                <div class="results-detail" id="resultsDetail"></div>
+                <div class="results-breakdown" id="resultsBreakdown"></div>
+                <button class="restart-btn" id="btnRestart" style="margin-top:16px;">
+                    🔄 Repetir Cuestionario
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== BANCO DE PREGUNTAS ====================
+            const bancoOriginal = [{
+                id: 1,
+                texto: 'Para evitar fallos catastróficos en robótica de alta precisión, ¿por qué es técnicamente superior un nodo Edge AI local que un servidor en la nube estándar?',
+                opciones: [
+                    'Procesa datos localmente para reducir la latencia a milisegundos.',
+                    'Almacena datos externamente para asegurar la integridad del sistema.',
+                    'Elimina dispositivos sensores para simplificar la red de comunicación.',
+                    'Utiliza protocolos básicos para facilitar la transferencia de archivos.',
+                    'Requiere internet constante para validar los comandos de operación.'
+                ],
+                correcta: 0,
+                justificacion: 'El procesamiento en el "Edge" elimina el retraso de la transmisión a la nube, vital para la robótica de precisión. Las demás opciones sugieren arquitecturas centralizadas o lentas que el material identifica como riesgosas.'
+            }, {
+                id: 2,
+                texto: 'Bajo el modelo de Arquitectura Zero Trust (ZTA), ¿cuál es el protocolo crítico para autorizar un comando en una máquina CNC?',
+                opciones: [
+                    'Realiza una autenticación biométrica y criptográfica en tiempo real.',
+                    'Valida la ubicación física del operador mediante señales de GPS.',
+                    'Solicita una clave de acceso rotativa enviada al correo personal.',
+                    'Verifica que el dispositivo esté conectado a una red Wi-Fi abierta.',
+                    'Compara la firma del fabricante con el registro histórico del ERP.'
+                ],
+                correcta: 0,
+                justificacion: 'La ZTA asume que ningún usuario es confiable por defecto y exige verificación continua y biométrica. Los distractores se basan en métodos perimetrales o estáticos que la ZTA busca superar.'
+            }, {
+                id: 3,
+                texto: '¿Qué capacidad técnica diferencia a un Gemelo Digital Espacial 2026 de una simulación CAD bidimensional tradicional?',
+                opciones: [
+                    'Sincroniza datos físicos y virtuales en tiempo real vía telemetría.',
+                    'Genera modelos estáticos para el análisis histórico de la producción.',
+                    'Permite renderizar imágenes en alta resolución para presentaciones.',
+                    'Requiere detener la maquinaria física para validar nuevos procesos.',
+                    'Utiliza planos manuales para actualizar la base de datos del sistema.'
+                ],
+                correcta: 0,
+                justificacion: 'La sincronización bidireccional mediante telemetría es la esencia del gemelo digital moderno. Las demás opciones describen procesos analógicos o limitados que no permiten la autonomía.'
+            }, {
+                id: 4,
+                texto: 'En una celda de manufactura híbrida, ¿cómo interviene la IA para optimizar el uso de materiales estratégicos?',
+                opciones: [
+                    'Orquesta trayectorias precisas para minimizar el residuo de metal.',
+                    'Aumenta la velocidad de rotación para reducir el tiempo de acabado.',
+                    'Detiene el husillo central para cambiar las herramientas manualmente.',
+                    'Selecciona materiales económicos para disminuir los costos operativos.',
+                    'Ignora las tolerancias térmicas para acelerar la impresión metálica.'
+                ],
+                correcta: 0,
+                justificacion: 'La IA coordina los procesos aditivos y sustractivos en un mismo husillo para lograr "cero desperdicios". Los distractores proponen medidas que no se alinean con la eficiencia técnica descrita.'
+            }, {
+                id: 5,
+                texto: '¿Cómo logran los Modelos Industriales Grandes (LIMs) predecir averías mecánicas antes de que sean visibles al ojo humano?',
+                opciones: [
+                    'Analizan micro-frecuencias acústicas y térmicas para detectar fallos.',
+                    'Calculan el tiempo de vida útil basándose en manuales de fabricante.',
+                    'Realizan inspecciones visuales manuales durante las paradas técnicas.',
+                    'Utilizan datos históricos de otros talleres para estimar el desgaste.',
+                    'Programan cambios de piezas según el calendario de mantenimiento.'
+                ],
+                correcta: 0,
+                justificacion: 'Los LIMs procesan datos sensoriales finos (acústica/térmica) para predecir fallos semanas antes. Las otras opciones representan el mantenimiento reactivo o preventivo tradicional.'
+            }, {
+                id: 6,
+                texto: 'Al transitar de "dibujante" a "ingeniero de parámetros", ¿cuál es la responsabilidad principal del profesional en el diseño generativo?',
+                opciones: [
+                    'Define restricciones mecánicas y objetivos de huella de carbono.',
+                    'Dibuja manualmente cada componente en un software CAD básico.',
+                    'Supervisar la velocidad de extrusión de los polímeros reciclados.',
+                    'Realizar pruebas de tensión física en cada prototipo fabricado.',
+                    'Ajustar los parámetros eléctricos de la impresora 3D multi-material.'
+                ],
+                correcta: 0,
+                justificacion: 'El rol evoluciona a establecer los límites (parámetros) para que la IA genere las iteraciones. Los distractores describen tareas operativas que la IA ya automatiza en el modelo 2026.'
+            }, {
+                id: 7,
+                texto: '¿Qué función técnica cumple el "Network Slicing 6G" dentro de la capa de conectividad del ecosistema industrial?',
+                opciones: [
+                    'Segmenta la red para priorizar el tráfico crítico de seguridad.',
+                    'Amplía la cobertura inalámbrica a zonas remotas sin conectividad.',
+                    'Reduce el consumo de energía de los dispositivos móviles conectados.',
+                    'Formatea los archivos de diseño para su transmisión a la nube.',
+                    'Incrementa el número de usuarios que pueden navegar por internet.'
+                ],
+                correcta: 0,
+                justificacion: 'El "slicing" permite dedicar partes de la red 6G exclusivamente a la seguridad y baja latencia. Los distractores son funciones generales de redes que no abordan la especificidad industrial del 6G.'
+            }, {
+                id: 8,
+                texto: '¿Cómo impacta la estrategia de "Peak Shaving" en la sostenibilidad de una micro-red eléctrica inteligente?',
+                opciones: [
+                    'Ralentiza sistemas no críticos durante los picos de alta demanda.',
+                    'Incrementa la potencia de los tornos durante las horas nocturnas.',
+                    'Elimina el uso de baterías para depender solo de la red pública.',
+                    'Prohíbe la venta de excedentes energéticos a empresas externas.',
+                    'Desactiva los sensores de telemetría para ahorrar carga eléctrica.'
+                ],
+                correcta: 0,
+                justificacion: 'El "Peak Shaving" gestiona la carga para evitar picos de consumo, optimizando la micro-red. Las otras opciones contradicen los principios de eficiencia energética y autonomía planteados.'
+            }, {
+                id: 9,
+                texto: 'En la logística autónoma, ¿qué tecnología permite que un AMR navegue con precisión sin utilizar rieles magnéticos?',
+                opciones: [
+                    'Emplea visión artificial y redes neuronales para su orientación.',
+                    'Sigue una ruta predeterminada grabada en su memoria interna fija.',
+                    'Depende de comandos enviados por un operador humano a distancia.',
+                    'Se guía por sensores infrarrojos colocados en el suelo del taller.',
+                    'Rastrea señales de radio emitidas por las herramientas pesadas.'
+                ],
+                correcta: 0,
+                justificacion: 'Los AMRs modernos se guían por redes neuronales y visión por computadora. Los distractores describen tecnologías de guiado antiguas o manuales.'
+            }, {
+                id: 10,
+                texto: '¿Qué elemento es fundamental en la "Capa de Simulación" de la arquitectura de sistemas interoperables 2026?',
+                opciones: [
+                    'Integra gemelos digitales con sistemas ERP para la planificación.',
+                    'Despliega redes privadas 6G con protocolos de ultra-baja latencia.',
+                    'Provee gafas XR y dashboards para la interacción de los alumnos.',
+                    'Instala fresadoras CNC y sensores IoT en la planta de producción.',
+                    'Aplica criptografía cuántica para la protección de la capa física.'
+                ],
+                correcta: 0,
+                justificacion: 'La capa de simulación es donde residen los gemelos digitales y el ERP. Las demás opciones pertenecen a las capas de conectividad, humana, física o de seguridad, respectivamente.'
+            }, {
+                id: 11,
+                texto: '¿Cuál es el propósito central de la "Mentoría Impulsada por IA" en la capacitación de nuevos operadores?',
+                opciones: [
+                    'Ajusta la dificultad de los procesos según el ritmo del alumno.',
+                    'Sustituye completamente la presencia del instructor en el aula.',
+                    'Graba las sesiones de clase para su posterior revisión en video.',
+                    'Evalúa la velocidad de escritura de los informes de laboratorio.',
+                    'Controla el acceso físico a las máquinas mediante carnets XR.'
+                ],
+                correcta: 0,
+                justificacion: 'Estos sistemas XR ajustan dinámicamente la complejidad tutorial basándose en el aprendizaje real. Los distractores son visiones limitadas o incorrectas de la colaboración humano-IA.'
+            }, {
+                id: 12,
+                texto: '¿Por qué la "Arquitectura Zero Trust" debe implementarse obligatoriamente en la Fase 1 de la hoja de ruta?',
+                opciones: [
+                    'Establece la seguridad base necesaria para las capas de IA.',
+                    'Permite la compra de hardware bajo el modelo de suscripción.',
+                    'Reduce la resistencia al cambio de los docentes menos técnicos.',
+                    'Garantiza que el taller opere con cero emisiones desde el inicio.',
+                    'Facilita la creación de alianzas estratégicas con la industria.'
+                ],
+                correcta: 0,
+                justificacion: 'La infraestructura de seguridad es el cimiento para desplegar inteligencia virtual posterior. Las otras opciones son elementos de la hoja de ruta, pero no justifican la prioridad técnica de la ZTA.'
+            }, {
+                id: 13,
+                texto: '¿Cómo contribuye el uso de IA en el Edge a alcanzar el objetivo de 99.9% de tiempo de actividad de máquinas?',
+                opciones: [
+                    'Erradica los tiempos muertos mediante el diagnóstico predictivo.',
+                    'Automatiza la limpieza diaria de los componentes de las máquinas.',
+                    'Sustituye las piezas mecánicas por componentes de estado sólido.',
+                    'Aumenta la velocidad de producción sin considerar el desgaste.',
+                    'Requiere que los estudiantes trabajen en turnos de 24 horas.'
+                ],
+                correcta: 0,
+                justificacion: 'El mantenimiento predictivo LIM elimina paros imprevistos. Los distractores no son soluciones técnicas viables para garantizar ese nivel de disponibilidad.'
+            }, {
+                id: 14,
+                texto: 'En el prototipado biónico, ¿cuál es la ventaja crítica de utilizar estructuras celulares multi-material?',
+                opciones: [
+                    'Crea piezas más ligeras y fuertes que las de acero tradicional.',
+                    'Reduce la compatibilidad con polímeros reciclados de bajo costo.',
+                    'Aumenta el tiempo necesario para la iteración de diseño manual.',
+                    'Limita la capacidad de la IA para generar modelos texto-a-3D.',
+                    'Obliga a utilizar soportes externos durante el proceso de impresión.'
+                ],
+                correcta: 0,
+                justificacion: 'El diseño biónico busca eficiencia estructural (ligereza y fuerza). Las otras opciones describen limitaciones que el diseño generativo 2026 precisamente supera.'
+            }, {
+                id: 15,
+                texto: '¿Qué ventaja diagnóstica ofrece la vinculación de telemetría física con un entorno de simulación XR?',
+                opciones: [
+                    'Permite ejecutar pruebas de estrés sin dañar el equipo real.',
+                    'Facilita la limpieza remota de los sensores ópticos de la planta.',
+                    'Reduce el número de licencias de software necesarias para el taller.',
+                    'Elimina la necesidad de contar con una red 6G de baja latencia.',
+                    'Aumenta la potencia eléctrica disponible para las máquinas CNC.'
+                ],
+                correcta: 0,
+                justificacion: 'La simulación XR permite 10,000 horas de estrés virtual antes de la ejecución física. Los distractores no tienen relación técnica con los beneficios de la telemetría en gemelos digitales.'
+            }, {
+                id: 16,
+                texto: '¿Cómo redefine la manufactura híbrida el diseño para la industria aeroespacial?',
+                opciones: [
+                    'Permite crear geometrías internas complejas con alta precisión.',
+                    'Restringe el uso de aleaciones metálicas en piezas críticas.',
+                    'Aumenta la cantidad de material descartado durante el fresado.',
+                    'Simplifica el proceso al eliminar la necesidad de software IA.',
+                    'Requiere el uso de múltiples máquinas para finalizar una pieza.'
+                ],
+                correcta: 0,
+                justificacion: 'La combinación de adición y sustracción posibilita diseños antes físicamente imposibles. Las demás opciones contradicen las capacidades de las celdas de manufactura híbrida.'
+            }, {
+                id: 17,
+                texto: '¿Qué competencia técnica desarrolla el alumno a través del "Industrial Prompt Engineering"?',
+                opciones: [
+                    'Formula instrucciones precisas para modelos de diseño y logística.',
+                    'Repara circuitos electrónicos dañados por sobrecargas de energía.',
+                    'Programa manualmente el código G para fresadoras tradicionales.',
+                    'Configura cortafuegos perimetrales en redes de baja velocidad.',
+                    'Gestionar el inventario de herramientas mediante hojas de cálculo.'
+                ],
+                correcta: 0,
+                justificacion: 'El Prompt Engineering se enfoca en comunicar intenciones precisas a modelos generativos. Los distractores se refieren a habilidades de la era "tradicional" o manual.'
+            }, {
+                id: 18,
+                texto: '¿Qué capacidad técnica define a una micro-red de "Sostenibilidad Autónoma"?',
+                opciones: [
+                    'Decide autónomamente cuándo consumir, almacenar o vender energía.',
+                    'Depende exclusivamente de la captura solar durante días nublados.',
+                    'Ignora las fluctuaciones de costo en el mercado eléctrico nacional.',
+                    'Centraliza el control de energía en un servidor externo remoto.',
+                    'Mantiene los sistemas críticos operando a máxima potencia siempre.'
+                ],
+                correcta: 0,
+                justificacion: 'El modelo de IA energética gestiona el flujo de forma proactiva para optimizar costos y recursos. Las otras opciones representan limitaciones técnicas o modelos de gestión ineficientes.'
+            }, {
+                id: 19,
+                texto: '¿Cuál es el riesgo crítico que se elimina al integrar AMRs guiados por redes neuronales en el taller?',
+                opciones: [
+                    'Reduce el movimiento manual ineficiente de componentes pesados.',
+                    'Disminuye la resolución de las cámaras de visión por computadora.',
+                    'Limita el acceso de los estudiantes a las zonas de carga eléctrica.',
+                    'Aumenta el tiempo de espera para recibir herramientas en estación.',
+                    'Requiere la instalación de sensores infrarrojos en cada pasillo.'
+                ],
+                correcta: 0,
+                justificacion: 'Los AMRs resuelven el desafío del movimiento manual y la pérdida de herramientas. Los distractores proponen consecuencias negativas o requisitos innecesarios para esta tecnología.'
+            }, {
+                id: 20,
+                texto: '¿Cómo afecta la autenticación biométrica de hardware a la resiliencia del ecosistema ante un robo de credenciales?',
+                opciones: [
+                    'Impide que un atacante opere la máquina sin presencia física.',
+                    'Permite que cualquier usuario acceda al sistema en emergencias.',
+                    'Reduce el costo de los certificados criptográficos de la red.',
+                    'Acelera el proceso de inicio de sesión para todos los alumnos.',
+                    'Facilita la recuperación de contraseñas olvidadas vía remota.'
+                ],
+                correcta: 0,
+                justificacion: 'Bajo Zero Trust, la identidad física vinculada al hardware rechaza comandos de atacantes externos. Las otras opciones comprometen la seguridad o no abordan la resiliencia ante ataques.'
+            }];
+
+            // ==================== FUNCIONES DE BARAJADO ====================
+            function shuffle(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function procesarBanco(banco) {
+                const preguntasBarajadas = shuffle([...banco]);
+                return preguntasBarajadas.map(pregunta => {
+                    const indicesOriginales = [0, 1, 2, 3, 4];
+                    const indicesBarajados = shuffle(indicesOriginales);
+                    const opcionesBarajadas = indicesBarajados.map(i => pregunta.opciones[i]);
+                    const nuevaCorrecta = indicesBarajados.indexOf(pregunta.correcta);
+                    return {
+                        idOriginal: pregunta.id,
+                        texto: pregunta.texto,
+                        opciones: opcionesBarajadas,
+                        correcta: nuevaCorrecta,
+                        justificacion: pregunta.justificacion
+                    };
+                });
+            }
+
+            // ==================== ESTADO DE LA SESIÓN ====================
+            let preguntas = [];
+            const totalPreguntas = bancoOriginal.length;
+            let indiceActual = 0;
+            // respuestas[i] = { seleccionada: índice, esCorrecta: bool } | null
+            let respuestas = [];
+
+            function inicializarSesion() {
+                preguntas = procesarBanco(bancoOriginal);
+                respuestas = new Array(totalPreguntas).fill(null);
+                indiceActual = 0;
+            }
+
+            // ==================== REFERENCIAS DOM ====================
+            const quizView = document.getElementById('quizView');
+            const resultsView = document.getElementById('resultsView');
+            const questionNumber = document.getElementById('questionNumber');
+            const questionText = document.getElementById('questionText');
+            const optionsList = document.getElementById('optionsList');
+            const feedbackArea = document.getElementById('feedbackArea');
+            const feedbackLabel = document.getElementById('feedbackLabel');
+            const feedbackJustification = document.getElementById('feedbackJustification');
+            const progressBar = document.getElementById('progressBar');
+            const progressCounter = document.getElementById('progressCounter');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const btnFinish = document.getElementById('btnFinish');
+            const resultsPercentage = document.getElementById('resultsPercentage');
+            const resultsFraction = document.getElementById('resultsFraction');
+            const resultsMessage = document.getElementById('resultsMessage');
+            const resultsDetail = document.getElementById('resultsDetail');
+            const resultsBreakdown = document.getElementById('resultsBreakdown');
+            const scoreCircle = document.getElementById('scoreCircle');
+            const btnRestart = document.getElementById('btnRestart');
+
+            // ==================== RENDERIZADO DE PREGUNTA ====================
+            function renderizarPregunta() {
+                if (indiceActual < 0 || indiceActual >= totalPreguntas) return;
+                const pregunta = preguntas[indiceActual];
+                const respuesta = respuestas[indiceActual];
+
+                // Número de pregunta (usa el orden barajado real)
+                questionNumber.textContent = `PREGUNTA ${indiceActual + 1} · ID original #${pregunta.idOriginal}`;
+                questionText.textContent = pregunta.texto;
+
+                // Construir opciones
+                const letras = ['A', 'B', 'C', 'D', 'E'];
+                optionsList.innerHTML = '';
+                pregunta.opciones.forEach((opcionTexto, idx) => {
+                    const li = document.createElement('li');
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = `
+                        <span class="option-letter">${letras[idx]}</span>
+                        <span class="option-text">${opcionTexto}</span>
+                    `;
+                    btn.setAttribute('data-index', idx);
+
+                    // Si ya se respondió esta pregunta
+                    if (respuesta !== null) {
+                        btn.classList.add('disabled');
+                        if (respuesta.seleccionada === idx && respuesta.esCorrecta) {
+                            btn.classList.add('selected-correct');
+                        } else if (respuesta.seleccionada === idx && !respuesta.esCorrecta) {
+                            btn.classList.add('selected-incorrect');
+                        }
+                        // Revelar la correcta si el usuario falló
+                        if (!respuesta.esCorrecta && idx === pregunta.correcta) {
+                            btn.classList.add('reveal-correct');
+                        }
+                        if (respuesta.esCorrecta && idx === pregunta.correcta) {
+                            btn.classList.add('selected-correct');
+                        }
+                    } else {
+                        btn.addEventListener('click', () => seleccionarOpcion(idx));
+                    }
+
+                    li.appendChild(btn);
+                    optionsList.appendChild(li);
+                });
+
+                // Feedback
+                if (respuesta !== null) {
+                    mostrarFeedback(respuesta.esCorrecta, pregunta.justificacion);
+                } else {
+                    ocultarFeedback();
+                }
+
+                // Actualizar navegación
+                actualizarNavegacion();
+                actualizarProgreso();
+            }
+
+            function seleccionarOpcion(indiceSeleccionado) {
+                if (respuestas[indiceActual] !== null) return; // ya respondida
+                const pregunta = preguntas[indiceActual];
+                const esCorrecta = (indiceSeleccionado === pregunta.correcta);
+                respuestas[indiceActual] = {
+                    seleccionada: indiceSeleccionado,
+                    esCorrecta: esCorrecta
+                };
+
+                // Re-renderizar para aplicar estilos
+                renderizarPregunta();
+
+                // Scroll al feedback
+                if (feedbackArea.classList.contains('visible')) {
+                    feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                // Si es la última pregunta y ya se respondió, mostrar botón Finalizar
+                actualizarNavegacion();
+                actualizarProgreso();
+            }
+
+            function mostrarFeedback(esCorrecta, justificacion) {
+                feedbackArea.classList.add('visible');
+                feedbackArea.classList.remove('correct-feedback', 'incorrect-feedback');
+                feedbackLabel.classList.remove('correct-label', 'incorrect-label');
+
+                if (esCorrecta) {
+                    feedbackArea.classList.add('correct-feedback');
+                    feedbackLabel.classList.add('correct-label');
+                    feedbackLabel.textContent = '✓ ¡Correcto!';
+                } else {
+                    feedbackArea.classList.add('incorrect-feedback');
+                    feedbackLabel.classList.add('incorrect-label');
+                    feedbackLabel.textContent = '✗ Incorrecto';
+                }
+                feedbackJustification.textContent = justificacion;
+            }
+
+            function ocultarFeedback() {
+                feedbackArea.classList.remove('visible', 'correct-feedback', 'incorrect-feedback');
+                feedbackLabel.classList.remove('correct-label', 'incorrect-label');
+                feedbackLabel.textContent = '';
+                feedbackJustification.textContent = '';
+            }
+
+            function actualizarNavegacion() {
+                // Botón Anterior
+                btnPrev.disabled = (indiceActual === 0);
+
+                // Botón Siguiente / Finalizar
+                const esUltima = (indiceActual === totalPreguntas - 1);
+                const respondidaActual = respuestas[indiceActual] !== null;
+
+                if (esUltima && respondidaActual) {
+                    btnNext.style.display = 'none';
+                    btnFinish.style.display = 'inline-flex';
+                } else if (esUltima && !respondidaActual) {
+                    btnNext.style.display = 'inline-flex';
+                    btnFinish.style.display = 'none';
+                    btnNext.textContent = 'Siguiente ▶';
+                    btnNext.disabled = false;
+                } else {
+                    btnNext.style.display = 'inline-flex';
+                    btnFinish.style.display = 'none';
+                    btnNext.textContent = 'Siguiente ▶';
+                    btnNext.disabled = false;
+                }
+
+                // Ajustar gap si finish está visible
+                if (btnFinish.style.display === 'inline-flex') {
+                    btnNext.style.display = 'none';
+                }
+            }
+
+            function actualizarProgreso() {
+                const respondidas = respuestas.filter(r => r !== null).length;
+                const porcentaje = Math.round((respondidas / totalPreguntas) * 100);
+                progressBar.style.width = porcentaje + '%';
+                progressCounter.textContent = `${respondidas} / ${totalPreguntas}`;
+            }
+
+            // ==================== NAVEGACIÓN ====================
+            function irAPregunta(nuevoIndice) {
+                if (nuevoIndice < 0 || nuevoIndice >= totalPreguntas) return;
+                indiceActual = nuevoIndice;
+                renderizarPregunta();
+                // Scroll suave al inicio de la tarjeta
+                document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            btnPrev.addEventListener('click', () => {
+                if (indiceActual > 0) irAPregunta(indiceActual - 1);
+            });
+
+            btnNext.addEventListener('click', () => {
+                const esUltima = (indiceActual === totalPreguntas - 1);
+                if (esUltima && respuestas[indiceActual] !== null) {
+                    mostrarResultados();
+                } else if (indiceActual < totalPreguntas - 1) {
+                    irAPregunta(indiceActual + 1);
+                }
+            });
+
+            btnFinish.addEventListener('click', mostrarResultados);
+            btnRestart.addEventListener('click', reiniciarCuestionario);
+
+            // ==================== RESULTADOS ====================
+            function mostrarResultados() {
+                const respondidas = respuestas.filter(r => r !== null).length;
+                const aciertos = respuestas.filter(r => r !== null && r.esCorrecta).length;
+                const porcentaje = respondidas > 0 ? Math.round((aciertos / totalPreguntas) * 100) : 0;
+
+                resultsPercentage.textContent = porcentaje + '%';
+                resultsFraction.textContent = `${aciertos} / ${totalPreguntas}`;
+                scoreCircle.style.setProperty('--score-pct', porcentaje);
+
+                // Mensaje
+                if (porcentaje >= 90) {
+                    resultsMessage.textContent = '🏆 ¡Excelente dominio técnico!';
+                    resultsDetail.textContent = 'Has demostrado un conocimiento sobresaliente del ecosistema industrial 2026.';
+                } else if (porcentaje >= 70) {
+                    resultsMessage.textContent = '👍 Buen nivel técnico';
+                    resultsDetail.textContent = 'Tienes una base sólida. Repasa los conceptos donde fallaste para alcanzar la excelencia.';
+                } else if (porcentaje >= 50) {
+                    resultsMessage.textContent = '📚 En camino';
+                    resultsDetail.textContent = 'Necesitas reforzar varios conceptos clave. Revisa las justificaciones con atención.';
+                } else {
+                    resultsMessage.textContent = '🔍 Requiere estudio adicional';
+                    resultsDetail.textContent = 'Te recomendamos repasar el material del ecosistema autónomo y volver a intentarlo.';
+                }
+
+                // Desglose
+                const letras = ['A', 'B', 'C', 'D', 'E'];
+                resultsBreakdown.innerHTML = '';
+                preguntas.forEach((pregunta, idx) => {
+                    const respuesta = respuestas[idx];
+                    const div = document.createElement('div');
+                    div.className = 'breakdown-item';
+                    const iconSpan = document.createElement('span');
+                    iconSpan.className = 'breakdown-icon';
+
+                    if (respuesta === null) {
+                        iconSpan.classList.add('incorrect-icon');
+                        iconSpan.textContent = '?';
+                        div.innerHTML += `
+                            <span class="breakdown-icon incorrect-icon" style="background:#666;">?</span>
+                            <span class="breakdown-text">
+                                <strong>#${idx+1}</strong> ${pregunta.texto.substring(0, 80)}...<br>
+                                <small style="color:#888;">Sin responder</small>
+                                <div class="breakdown-expand">📌 Respuesta correcta: ${letras[pregunta.correcta]}) ${pregunta.opciones[pregunta.correcta]}<br>💡 ${pregunta.justificacion}</div>
+                            </span>
+                        `;
+                    } else if (respuesta.esCorrecta) {
+                        iconSpan.classList.add('correct-icon');
+                        iconSpan.textContent = '✓';
+                        div.innerHTML += `
+                            <span class="breakdown-icon correct-icon">✓</span>
+                            <span class="breakdown-text">
+                                <strong>#${idx+1}</strong> ${pregunta.texto.substring(0, 80)}...<br>
+                                <small style="color:#00e676;">Respuesta correcta: ${letras[respuesta.seleccionada]}</small>
+                                <div class="breakdown-expand">💡 ${pregunta.justificacion}</div>
+                            </span>
+                        `;
+                    } else {
+                        iconSpan.classList.add('incorrect-icon');
+                        iconSpan.textContent = '✗';
+                        div.innerHTML += `
+                            <span class="breakdown-icon incorrect-icon">✗</span>
+                            <span class="breakdown-text">
+                                <strong>#${idx+1}</strong> ${pregunta.texto.substring(0, 80)}...<br>
+                                <small style="color:#ff3d5a;">Tu respuesta: ${letras[respuesta.seleccionada]}</small> ·
+                                <small style="color:#00e676;">Correcta: ${letras[pregunta.correcta]}</small>
+                                <div class="breakdown-expand">💡 ${pregunta.justificacion}</div>
+                            </span>
+                        `;
+                    }
+
+                    div.addEventListener('click', () => {
+                        div.classList.toggle('expanded');
+                    });
+
+                    resultsBreakdown.appendChild(div);
+                });
+
+                // Cambiar vistas
+                quizView.style.display = 'none';
+                resultsView.classList.add('visible');
+                resultsView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function reiniciarCuestionario() {
+                inicializarSesion();
+                quizView.style.display = '';
+                resultsView.classList.remove('visible');
+                indiceActual = 0;
+                renderizarPregunta();
+                actualizarProgreso();
+                document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ==================== SEGURIDAD ====================
+            function bloquearInspeccion() {
+                // Bloquear clic derecho
+                document.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // Bloquear teclas de desarrollador
+                document.addEventListener('keydown', function(e) {
+                    // F12
+                    if (e.key === 'F12' || e.keyCode === 123) {
+                        e.preventDefault();
+                        return false;
+                    }
+                    // Ctrl+Shift+I / Ctrl+Shift+J / Ctrl+Shift+C
+                    if (e.ctrlKey && e.shiftKey &&
+                        (e.key === 'I' || e.key === 'J' || e.key === 'C' ||
+                            e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                    // Ctrl+U (ver código fuente)
+                    if (e.ctrlKey && (e.key === 'U' || e.keyCode === 85)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                    // Ctrl+S (guardar)
+                    if (e.ctrlKey && (e.key === 'S' || e.keyCode === 83)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+
+                // Detección de apertura de DevTools por cambio de dimensiones
+                let devtoolsOpen = false;
+                const threshold = 160;
+                function detectDevTools() {
+                    const widthDiff = window.outerWidth - window.innerWidth;
+                    const heightDiff = window.outerHeight - window.innerHeight;
+                    if (widthDiff > threshold || heightDiff > threshold) {
+                        if (!devtoolsOpen) {
+                            devtoolsOpen = true;
+                            console.clear();
+                            console.log('%c⚠️ Advertencia: Herramientas de inspección detectadas.',
+                                'color: #ff3d5a; font-size: 18px; font-weight: bold;');
+                            console.log(
+                                '%cEste cuestionario está diseñado para practicar el razonamiento técnico. Por favor, concéntrate en aprender.',
+                                'color: #ffaa00; font-size: 14px;');
+                        }
+                    } else {
+                        devtoolsOpen = false;
+                    }
+                }
+                setInterval(detectDevTools, 1500);
+
+                // Limpiar consola periódicamente
+                setInterval(function() {
+                    console.clear();
+                }, 3000);
+
+                // Mensaje inicial en consola
+                console.clear();
+                console.log('%c🔒 Cuestionario Protegido · Ecosistema Autónomo 2026',
+                    'color: #00c6ff; font-size: 16px; font-weight: bold;');
+                console.log('%cEnfócate en el razonamiento técnico. ¡Aprende y disfruta!', 'color: #aaa;');
+            }
+
+            // ==================== INICIALIZACIÓN ====================
+            function init() {
+                bloquearInspeccion();
+                inicializarSesion();
+                renderizarPregunta();
+                actualizarProgreso();
+                // Asegurar vista inicial
+                quizView.style.display = '';
+                resultsView.classList.remove('visible');
+            }
+
+            // Arrancar
+            init();
+
+            // ==================== ATAJOS DE TECLADO PARA NAVEGACIÓN (OPCIONAL) ====================
+            document.addEventListener('keydown', function(e) {
+                // Solo si el quiz está visible
+                if (resultsView.classList.contains('visible')) return;
+                // Flecha izquierda -> Anterior
+                if (e.key === 'ArrowLeft' && indiceActual > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    e.preventDefault();
+                    irAPregunta(indiceActual - 1);
+                }
+                // Flecha derecha -> Siguiente
+                if (e.key === 'ArrowRight' && indiceActual < totalPreguntas - 1 && !e.ctrlKey && !e.metaKey && !e
+                    .altKey) {
+                    e.preventDefault();
+                    if (respuestas[indiceActual] !== null || indiceActual < totalPreguntas - 1) {
+                        if (indiceActual === totalPreguntas - 1 && respuestas[indiceActual] !== null) {
+                            mostrarResultados();
+                        } else {
+                            irAPregunta(indiceActual + 1);
+                        }
+                    }
+                }
+            });
+
+            console.log('%c✅ Cuestionario listo. Banco de ' + totalPreguntas +
+                ' preguntas cargado con aleatoriedad completa.',
+                'color: #00e676; font-weight: bold;');
+        })();
+    </script>
+</body>
+</html>
